@@ -11,13 +11,14 @@ from fastapi.security.api_key import APIKeyHeader
 from routes.voice import router as voice_router
 from routes.hospitals import router as hospital_router
 from routes.emergency import router as emergency_router
+from routes.consultation import router as consultation_router
 
 INTERNAL_API_KEY = os.getenv("INTERNAL_API_KEY", "change-this-secret-key")
 
 app = FastAPI(
     title="MediAssist AI",
-    description="Voice-enabled medical triage agent",
-    version="1.0.0",
+    description="Voice-enabled medical triage + OPD consultation agent",
+    version="2.0.0",
 )
 
 app.add_middleware(
@@ -40,6 +41,7 @@ async def verify_key(api_key: str = Security(api_key_header)):
 app.include_router(voice_router, dependencies=[Security(verify_key)])
 app.include_router(hospital_router, dependencies=[Security(verify_key)])
 app.include_router(emergency_router, dependencies=[Security(verify_key)])
+app.include_router(consultation_router, dependencies=[Security(verify_key)])
 
 
 @app.get("/health")

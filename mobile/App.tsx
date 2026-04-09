@@ -2,9 +2,10 @@ import React, { useState } from "react";
 import { View, TouchableOpacity, Text, StyleSheet } from "react-native";
 import { HomeScreen } from "./src/screens/HomeScreen";
 import { HospitalScreen } from "./src/screens/HospitalScreen";
+import { ConsultationScreen } from "./src/screens/ConsultationScreen";
 import { StatusBar } from "expo-status-bar";
 
-type Tab = "home" | "hospitals";
+type Tab = "home" | "consultation" | "hospitals";
 
 export default function App() {
   const [tab, setTab] = useState<Tab>("home");
@@ -12,7 +13,9 @@ export default function App() {
   return (
     <View style={styles.root}>
       <StatusBar style="dark" />
-      {tab === "home" ? <HomeScreen /> : <HospitalScreen />}
+      {tab === "home" && <HomeScreen />}
+      {tab === "consultation" && <ConsultationScreen />}
+      {tab === "hospitals" && <HospitalScreen />}
 
       {/* Bottom tab bar */}
       <View style={styles.tabBar}>
@@ -21,18 +24,21 @@ export default function App() {
           onPress={() => setTab("home")}
         >
           <Text style={styles.tabIcon}>🩺</Text>
-          <Text style={[styles.tabLabel, tab === "home" && styles.activeLabel]}>
-            Triage
-          </Text>
+          <Text style={[styles.tabLabel, tab === "home" && styles.activeLabel]}>Triage</Text>
+        </TouchableOpacity>
+        <TouchableOpacity
+          style={[styles.tab, tab === "consultation" && styles.activeTab]}
+          onPress={() => setTab("consultation")}
+        >
+          <Text style={styles.tabIcon}>💊</Text>
+          <Text style={[styles.tabLabel, tab === "consultation" && styles.activeLabel]}>OPD</Text>
         </TouchableOpacity>
         <TouchableOpacity
           style={[styles.tab, tab === "hospitals" && styles.activeTab]}
           onPress={() => setTab("hospitals")}
         >
           <Text style={styles.tabIcon}>🏥</Text>
-          <Text style={[styles.tabLabel, tab === "hospitals" && styles.activeLabel]}>
-            Hospitals
-          </Text>
+          <Text style={[styles.tabLabel, tab === "hospitals" && styles.activeLabel]}>Hospitals</Text>
         </TouchableOpacity>
       </View>
     </View>

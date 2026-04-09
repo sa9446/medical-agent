@@ -13,6 +13,7 @@ router = APIRouter(prefix="/voice", tags=["voice"])
 class ChatRequest(BaseModel):
     message: str
     session_id: str = ""
+    language: str = "English"   # English | Hindi | Tamil
 
 
 @router.post("/chat")
@@ -30,7 +31,7 @@ async def chat(body: ChatRequest):
     result = await llm.chat(session_id, message)
 
     try:
-        audio_bytes = await tts.synthesize(result["text"])
+        audio_bytes = await tts.synthesize(result["text"], body.language)
         audio_b64 = base64.b64encode(audio_bytes).decode()
     except Exception:
         audio_b64 = None  # Fallback: app uses device TTS

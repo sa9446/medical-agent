@@ -8,8 +8,10 @@ const API_KEY = "change-this-secret-key"; // Must match INTERNAL_API_KEY in back
 const client = axios.create({
   baseURL: BACKEND_URL,
   headers: { "x-api-key": API_KEY },
-  timeout: 30000,
+  timeout: 60000,
 });
+
+// ── Triage ────────────────────────────────────────────────────────────────────
 
 export interface ChatResponse {
   session_id: string;
@@ -17,6 +19,21 @@ export interface ChatResponse {
   triage_level: "EMERGENCY" | "URGENT" | "NON_URGENT" | null;
   audio_base64: string | null;
 }
+
+export async function sendMessage(
+  message: string,
+  sessionId: string,
+  language: "English" | "Hindi" | "Tamil" = "English"
+): Promise<ChatResponse> {
+  const resp = await client.post<ChatResponse>("/voice/chat", {
+    message,
+    session_id: sessionId,
+    language,
+  });
+  return resp.data;
+}
+
+// ── Hospitals ────────────────────────────────────────────────────────────────
 
 export interface Hospital {
   name: string;
@@ -26,19 +43,6 @@ export interface Hospital {
   lng: number;
 }
 
-/** Send transcribed text to backend LLM, get response */
-export async function sendMessage(
-  message: string,
-  sessionId: string
-): Promise<ChatResponse> {
-  const resp = await client.post<ChatResponse>("/voice/chat", {
-    message,
-    session_id: sessionId,
-  });
-  return resp.data;
-}
-
-/** Find nearest hospitals */
 export async function getNearbyHospitals(
   lat: number,
   lng: number
@@ -49,7 +53,8 @@ export async function getNearbyHospitals(
   return resp.data.hospitals;
 }
 
-/** Dispatch ambulance + SMS */
+// ── Emergency ────────────────────────────────────────────────────────────────
+
 export async function dispatchEmergency(
   location: string,
   triageLevel: string,
@@ -61,4 +66,146 @@ export async function dispatchEmergency(
     contact_number: contactNumber ?? null,
   });
   return resp.data;
+}
+
+// ── Module 3: Patient Profile ────────────────────────────────────────────────
+
+export interface PatientProfile {
+  patient_id: string;
+  name: string;
+  age: number;
+  gender: string;
+  blood_group: string;
+  phone: string;
+  known_conditions: string[];
+  allergies: string[];
+  current_medications: string[];
+  previous_visits: Record<string, string>[];
+}
+
+export interface PatientProfileInput {
+  name: string;
+  age: number;
+  gender: string;
+  blood_group?: string;
+  phone?: string;
+  known_conditions?: string[];
+  allergies?: string[];
+  current_medications?: string[];
+}
+
+export async function createPatient(data: PatientProfileInput): Promise<PatientProfile> {
+  const resp = await client.post<PatientProfile>("/consultation/patient", data);
+  return resp.data;
+}
+
+export async function getPatient(patientId: string): Promise<PatientProfile> {
+  const resp = await client.get<PatientProfile>(`/consultation/patient/${patientId}`);
+  return resp.data;
+}
+
+export async function updatePatient(
+  patientId: string,
+  data: PatientProfileInput
+): Promise<PatientProfile> {
+  const resp = await client.put<PatientProfile>(`/consultation/patient/${patientId}`, data);
+  return resp.data;
+}
+
+// ── Module 3: Patient Summary (3.1) ─────────────────────────────────────────
+
+export interface PatientSummaryResponse {
+  patient_id: string;
+  summary: string;
+  audio_base64: string | null;
+}
+
+export async function getPatientSummary(patientId: string): Promise<PatientSummaryResponse> {
+  const resp = await client.get<PatientSummaryResponse>(
+    `/consultation/patient/${patientId}/summary`
+  );
+  return resp.data;
+}
+
+// ── Module 3: Diagnosis (3.3) ────────────────────────────────────────────────
+
+export interface Diagnosis {
+  condition: string;
+  likelihood: "High" | "Medium" | "Low";
+  reasoning: string;
+}
+
+export interface DiagnosisResponse {
+  diagnoses: Diagnosis[];
+  investigations: string[];
+  reply: string;
+  red_flags: string[];
+  audio_base64: string | null;
+}
+
+export async function getDiagnosis(
+  patientId: string,
+  transcript: string,
+  language: "English" | "Hindi" | "Tamil" = "English"
+): Promise<DiagnosisResponse> {
+  const resp = await client.post<DiagnosisResponse>("/consultation/diagnose", {
+    patient_id: patientId,
+    transcript,
+    language,
+  });
+  return resp.data;
+}
+
+// ── Module 3: Treatment Plan (3.5) ───────────────────────────────────────────
+
+export interface Medication {
+  name: string;
+  dose: string;
+  frequency: string;
+  duration: string;
+}
+
+export interface TreatmentResponse {
+  medications: Medication[];
+  lifestyle: string[];
+  follow_up: string;
+  disclaimer: string;
+}
+
+export async function getTreatmentPlan(
+  patientId: string,
+  diagnosis: string,
+  language: "English" | "Hindi" | "Tamil" = "English"
+): Promise<TreatmentResponse> {
+  const resp = await client.post<TreatmentResponse>("/consultation/treatment", {
+    patient_id: patientId,
+    diagnosis,
+    language,
+  });
+  return resp.data;
+}
+
+// ── Module 3: Save Notes (3.6) ───────────────────────────────────────────────
+
+export async function saveConsultationNotes(data: {
+  patient_id: string;
+  session_id?: string;
+  complaint?: string;
+  transcript?: string;
+  diagnosis?: string;
+  treatment?: string;
+  doctor_notes?: string;
+}): Promise<{ saved: boolean; patient_id: string; visit_date: string }> {
+  const resp = await client.post("/consultation/notes", data);
+  return resp.data;
+}
+
+// ── Module 3: Referral PDF (3.7) ─────────────────────────────────────────────
+
+export function getReferralEndpoint(): string {
+  return `${BACKEND_URL}/consultation/referral`;
+}
+
+export function getApiKey(): string {
+  return API_KEY;
 }
