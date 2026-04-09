@@ -1,0 +1,56 @@
+import React, { useState } from "react";
+import { View, TouchableOpacity, Text, StyleSheet } from "react-native";
+import { HomeScreen } from "./src/screens/HomeScreen";
+import { HospitalScreen } from "./src/screens/HospitalScreen";
+import { StatusBar } from "expo-status-bar";
+
+type Tab = "home" | "hospitals";
+
+export default function App() {
+  const [tab, setTab] = useState<Tab>("home");
+
+  return (
+    <View style={styles.root}>
+      <StatusBar style="dark" />
+      {tab === "home" ? <HomeScreen /> : <HospitalScreen />}
+
+      {/* Bottom tab bar */}
+      <View style={styles.tabBar}>
+        <TouchableOpacity
+          style={[styles.tab, tab === "home" && styles.activeTab]}
+          onPress={() => setTab("home")}
+        >
+          <Text style={styles.tabIcon}>🩺</Text>
+          <Text style={[styles.tabLabel, tab === "home" && styles.activeLabel]}>
+            Triage
+          </Text>
+        </TouchableOpacity>
+        <TouchableOpacity
+          style={[styles.tab, tab === "hospitals" && styles.activeTab]}
+          onPress={() => setTab("hospitals")}
+        >
+          <Text style={styles.tabIcon}>🏥</Text>
+          <Text style={[styles.tabLabel, tab === "hospitals" && styles.activeLabel]}>
+            Hospitals
+          </Text>
+        </TouchableOpacity>
+      </View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  root: { flex: 1, backgroundColor: "#f8f9fa" },
+  tabBar: {
+    flexDirection: "row",
+    backgroundColor: "#fff",
+    borderTopWidth: 1,
+    borderTopColor: "#eee",
+    paddingBottom: 8,
+  },
+  tab: { flex: 1, alignItems: "center", paddingTop: 8, gap: 2 },
+  activeTab: { borderTopWidth: 2, borderTopColor: "#0f4c81" },
+  tabIcon: { fontSize: 22 },
+  tabLabel: { fontSize: 11, color: "#999" },
+  activeLabel: { color: "#0f4c81", fontWeight: "600" },
+});
