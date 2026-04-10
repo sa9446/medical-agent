@@ -333,3 +333,207 @@ export async function markNotificationRead(
 ): Promise<void> {
   await client.put(`/lab/notifications/${patientId}/${notifId}/read`);
 }
+
+// ── Module 5: Medication Reminders (5.1) ──────────────────────────────────────
+
+export interface Medication5 {
+  med_id: string;
+  patient_id: string;
+  name: string;
+  dose: string;
+  frequency: string;
+  times: string[];
+  duration_days: number;
+  notes: string;
+  created_at: string;
+  taken_log: { date: string; time: string; taken: boolean }[];
+}
+
+export async function addMedication(data: {
+  patient_id: string;
+  name: string;
+  dose: string;
+  frequency: string;
+  times: string[];
+  duration_days?: number;
+  notes?: string;
+}): Promise<Medication5> {
+  const resp = await client.post<Medication5>("/aftercare/medication", data);
+  return resp.data;
+}
+
+export async function getMedications(patientId: string): Promise<Medication5[]> {
+  const resp = await client.get<{ medications: Medication5[] }>(`/aftercare/medication/${patientId}`);
+  return resp.data.medications;
+}
+
+export async function markDoseTaken(medId: string, date: string, time: string): Promise<Medication5> {
+  const resp = await client.put<Medication5>(`/aftercare/medication/${medId}/taken`, { date, time });
+  return resp.data;
+}
+
+export async function deleteMedication(medId: string): Promise<void> {
+  await client.delete(`/aftercare/medication/${medId}`);
+}
+
+// ── Module 5: Appointments (5.2) ──────────────────────────────────────────────
+
+export interface Appointment {
+  appt_id: string;
+  patient_id: string;
+  doctor_name: string;
+  department: string;
+  date: string;
+  time: string;
+  notes: string;
+  status: string;
+  created_at: string;
+}
+
+export async function bookAppointment(data: {
+  patient_id: string;
+  doctor_name: string;
+  department: string;
+  date: string;
+  time: string;
+  notes?: string;
+}): Promise<Appointment> {
+  const resp = await client.post<Appointment>("/aftercare/appointment", data);
+  return resp.data;
+}
+
+export async function getAppointments(patientId: string): Promise<Appointment[]> {
+  const resp = await client.get<{ appointments: Appointment[] }>(`/aftercare/appointment/${patientId}`);
+  return resp.data.appointments;
+}
+
+export interface FollowUpSuggestion {
+  recommended_interval: string;
+  reason: string;
+  warning_signs: string[];
+  reply: string;
+}
+
+export async function suggestFollowUp(
+  patientId: string,
+  diagnosis: string,
+  language?: string
+): Promise<FollowUpSuggestion> {
+  const resp = await client.post<FollowUpSuggestion>("/aftercare/appointment/suggest", {
+    patient_id: patientId,
+    diagnosis,
+    language: language ?? "English",
+  });
+  return resp.data;
+}
+
+// ── Module 5: Feedback (5.3) ──────────────────────────────────────────────────
+
+export interface FeedbackRecord {
+  feedback_id: string;
+  patient_id: string;
+  overall_rating: number;
+  doctor_rating: number;
+  waiting_time_rating: number;
+  app_experience_rating: number;
+  average_rating: number;
+  comments: string;
+  submitted_at: string;
+}
+
+export async function submitFeedback(data: {
+  patient_id: string;
+  overall_rating: number;
+  doctor_rating: number;
+  waiting_time_rating: number;
+  app_experience_rating: number;
+  comments?: string;
+}): Promise<FeedbackRecord> {
+  const resp = await client.post<FeedbackRecord>("/aftercare/feedback", data);
+  return resp.data;
+}
+
+// ── Module 5: Wellness Plan (5.4) ─────────────────────────────────────────────
+
+export interface WellnessPlan {
+  diet: string[];
+  exercise: string[];
+  lifestyle: string[];
+  avoid: string[];
+  monitoring: string[];
+  summary: string;
+  disclaimer: string;
+}
+
+export async function getWellnessPlan(
+  patientId: string,
+  conditions: string[],
+  language?: string
+): Promise<{ plan: WellnessPlan }> {
+  const resp = await client.post<{ plan: WellnessPlan }>("/aftercare/wellness", {
+    patient_id: patientId,
+    conditions,
+    language: language ?? "English",
+  });
+  return resp.data;
+}
+
+// ── Module 5: Vitals & Symptoms (5.5) ────────────────────────────────────────
+
+export interface VitalsRecord {
+  vitals_id: string;
+  patient_id: string;
+  date: string;
+  logged_at: string;
+  systolic_bp?: number;
+  diastolic_bp?: number;
+  glucose?: number;
+  weight_kg?: number;
+  heart_rate?: number;
+  temperature_f?: number;
+  notes?: string;
+}
+
+export async function logVitals(data: {
+  patient_id: string;
+  systolic_bp?: number;
+  diastolic_bp?: number;
+  glucose?: number;
+  weight_kg?: number;
+  heart_rate?: number;
+  temperature_f?: number;
+  notes?: string;
+}): Promise<VitalsRecord> {
+  const resp = await client.post<VitalsRecord>("/aftercare/vitals", data);
+  return resp.data;
+}
+
+export async function getVitals(patientId: string): Promise<VitalsRecord[]> {
+  const resp = await client.get<{ vitals: VitalsRecord[] }>(`/aftercare/vitals/${patientId}`);
+  return resp.data.vitals;
+}
+
+export interface SymptomRecord {
+  symptom_id: string;
+  patient_id: string;
+  date: string;
+  logged_at: string;
+  symptoms: string[];
+  severity: number;
+  notes: string;
+}
+
+export async function logSymptom(data: {
+  patient_id: string;
+  symptoms: string[];
+  severity: number;
+  notes?: string;
+}): Promise<SymptomRecord> {
+  const resp = await client.post<SymptomRecord>("/aftercare/symptom", data);
+  return resp.data;
+}
+
+export async function getSymptoms(patientId: string): Promise<SymptomRecord[]> {
+  const resp = await client.get<{ symptoms: SymptomRecord[] }>(`/aftercare/symptom/${patientId}`);
+  return resp.data.symptoms;
+}
