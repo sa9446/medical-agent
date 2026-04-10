@@ -12,6 +12,7 @@ from routes.voice import router as voice_router
 from routes.hospitals import router as hospital_router
 from routes.emergency import router as emergency_router
 from routes.consultation import router as consultation_router
+from routes.lab import router as lab_router
 
 INTERNAL_API_KEY = os.getenv("INTERNAL_API_KEY", "change-this-secret-key")
 
@@ -42,6 +43,7 @@ app.include_router(voice_router, dependencies=[Security(verify_key)])
 app.include_router(hospital_router, dependencies=[Security(verify_key)])
 app.include_router(emergency_router, dependencies=[Security(verify_key)])
 app.include_router(consultation_router, dependencies=[Security(verify_key)])
+app.include_router(lab_router, dependencies=[Security(verify_key)])
 
 
 @app.get("/health")

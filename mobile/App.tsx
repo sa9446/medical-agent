@@ -3,9 +3,10 @@ import { View, TouchableOpacity, Text, StyleSheet } from "react-native";
 import { HomeScreen } from "./src/screens/HomeScreen";
 import { HospitalScreen } from "./src/screens/HospitalScreen";
 import { ConsultationScreen } from "./src/screens/ConsultationScreen";
+import { LabScreen } from "./src/screens/LabScreen";
 import { StatusBar } from "expo-status-bar";
 
-type Tab = "home" | "consultation" | "hospitals";
+type Tab = "home" | "consultation" | "lab" | "hospitals";
 
 export default function App() {
   const [tab, setTab] = useState<Tab>("home");
@@ -15,6 +16,7 @@ export default function App() {
       <StatusBar style="dark" />
       {tab === "home" && <HomeScreen />}
       {tab === "consultation" && <ConsultationScreen />}
+      {tab === "lab" && <LabScreen />}
       {tab === "hospitals" && <HospitalScreen />}
 
       {/* Bottom tab bar */}
@@ -32,6 +34,13 @@ export default function App() {
         >
           <Text style={styles.tabIcon}>💊</Text>
           <Text style={[styles.tabLabel, tab === "consultation" && styles.activeLabel]}>OPD</Text>
+        </TouchableOpacity>
+        <TouchableOpacity
+          style={[styles.tab, tab === "lab" && styles.activeTab]}
+          onPress={() => setTab("lab")}
+        >
+          <Text style={styles.tabIcon}>🧪</Text>
+          <Text style={[styles.tabLabel, tab === "lab" && styles.activeLabel]}>Lab</Text>
         </TouchableOpacity>
         <TouchableOpacity
           style={[styles.tab, tab === "hospitals" && styles.activeTab]}

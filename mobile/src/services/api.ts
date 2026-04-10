@@ -209,3 +209,127 @@ export function getReferralEndpoint(): string {
 export function getApiKey(): string {
   return API_KEY;
 }
+
+// ── Module 4: Lab Tests Catalog ───────────────────────────────────────────────
+
+export async function getLabTestCatalog(): Promise<string[]> {
+  const resp = await client.get<{ tests: string[] }>("/lab/tests");
+  return resp.data.tests;
+}
+
+// ── Module 4: Lab Orders (4.3) ────────────────────────────────────────────────
+
+export interface LabOrder {
+  order_id: string;
+  patient_id: string;
+  tests: string[];
+  notes: string;
+  status: string;
+  created_at: string;
+  status_history: { status: string; timestamp: string }[];
+}
+
+export async function createLabOrder(
+  patientId: string,
+  tests: string[],
+  notes?: string
+): Promise<LabOrder> {
+  const resp = await client.post<LabOrder>("/lab/order", {
+    patient_id: patientId,
+    tests,
+    notes: notes ?? "",
+  });
+  return resp.data;
+}
+
+export async function getPatientOrders(patientId: string): Promise<LabOrder[]> {
+  const resp = await client.get<{ orders: LabOrder[] }>(`/lab/order/${patientId}`);
+  return resp.data.orders;
+}
+
+export async function updateOrderStatus(
+  orderId: string,
+  status: string
+): Promise<LabOrder> {
+  const resp = await client.put<LabOrder>(`/lab/order/${orderId}/status`, { status });
+  return resp.data;
+}
+
+// ── Module 4: Lab Results (4.1) ───────────────────────────────────────────────
+
+export interface LabTestInput {
+  test_name: string;
+  value: number;
+  unit?: string;
+}
+
+export interface LabResultItem {
+  test_name: string;
+  value: number;
+  unit: string;
+  status: "normal" | "low" | "high" | "critical_low" | "critical_high" | "unknown";
+  color: "green" | "yellow" | "red" | "grey";
+  normal_range: string;
+  is_critical: boolean;
+  flag_message: string;
+}
+
+export interface LabResultsSummary {
+  total: number;
+  critical: number;
+  abnormal: number;
+  normal: number;
+}
+
+export interface LabResultsResponse {
+  result_id: string;
+  submitted_at: string;
+  results: LabResultItem[];
+  summary: LabResultsSummary;
+  has_critical: boolean;
+  critical_tests: string[];
+  interpretation: string;
+  notification: LabNotification;
+}
+
+export async function submitLabResults(
+  patientId: string,
+  results: LabTestInput[]
+): Promise<LabResultsResponse> {
+  const resp = await client.post<LabResultsResponse>("/lab/results", {
+    patient_id: patientId,
+    results,
+  });
+  return resp.data;
+}
+
+export async function getPatientLabResults(patientId: string): Promise<{ result_sets: LabResultsResponse[] }> {
+  const resp = await client.get(`/lab/results/${patientId}`);
+  return resp.data;
+}
+
+// ── Module 4: Notifications (4.2) ─────────────────────────────────────────────
+
+export interface LabNotification {
+  notif_id: string;
+  patient_id: string;
+  title: string;
+  body: string;
+  is_critical: boolean;
+  timestamp: string;
+  read: boolean;
+}
+
+export async function getLabNotifications(
+  patientId: string
+): Promise<{ notifications: LabNotification[]; unread_count: number }> {
+  const resp = await client.get(`/lab/notifications/${patientId}`);
+  return resp.data;
+}
+
+export async function markNotificationRead(
+  patientId: string,
+  notifId: string
+): Promise<void> {
+  await client.put(`/lab/notifications/${patientId}/${notifId}/read`);
+}
