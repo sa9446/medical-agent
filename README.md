@@ -89,4 +89,4 @@ expo run:windows  # requires Windows + Visual Studio
 
 ## Disclaimer
 
-This is an AI assistant for triage assistance only. It does not replace professional medical advice or emergency services. Always call 911 directly in a life-threatening emergency.
+This is an AI assistant for triage assistance only. It does not replace professional medical advice or emergency services. Always call 112 directly in a life-threatening emergency.
