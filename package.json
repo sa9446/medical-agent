@@ -1,0 +1,19 @@
+{
+  "name": "srm-biovault",
+  "version": "1.0.0",
+  "description": "SRM BioVault — Smart Hospital OPD Management System",
+  "scripts": {
+    "dev:server": "cd server && npm run dev",
+    "dev:client": "cd client && npm run dev",
+    "dev": "concurrently \"npm run dev:server\" \"npm run dev:client\"",
+    "build": "cd client && npm run build",
+    "start": "cd server && node index.js",
+    "validate:assistant:deploy": "npm --prefix server run health:assistant:live && npm --prefix server run validate:assistant:multilingual",
+    "deploy:build": "npm --prefix server ci && npm run validate:assistant:deploy && npm --prefix client ci && npm --prefix client run build",
+    "app:android": "cd client && npm run cap:run:android",
+    "app:ios": "cd client && npx cap open ios"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

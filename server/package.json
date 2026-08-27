@@ -1,0 +1,40 @@
+{
+  "name": "server",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "dev": "nodemon index.js",
+    "health:assistant": "node ../scripts/assistant_health_check.js",
+    "health:assistant:live": "node ../scripts/assistant_health_check.js --live",
+    "validate:assistant:multilingual": "node ../scripts/assistant_multilingual_validation.js",
+    "smoke:assistant:endpoints": "node ../scripts/assistant_endpoint_smoke.js",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "axios": "^1.15.0",
+    "bcryptjs": "^3.0.3",
+    "cors": "^2.8.6",
+    "dotenv": "^17.4.1",
+    "express": "^5.2.1",
+    "helmet": "^8.1.0",
+    "jsonwebtoken": "^9.0.3",
+    "mongoose": "^9.4.1",
+    "multer": "^2.1.1",
+    "nodemailer": "^8.0.5",
+    "openai": "^6.34.0",
+    "qrcode": "^1.5.4",
+    "socket.io": "^4.8.3",
+    "tesseract.js": "^7.0.0",
+    "uuid": "^13.0.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.14",
+    "mongodb-memory-server": "^8.11.0"
+  }
+}

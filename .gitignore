@@ -1,24 +1,14 @@
-# Python
-__pycache__/
-*.pyc
-*.pyo
-.venv/
-venv/
-*.egg-info/
-
-# Environment
-.env
-!.env.example
-
-# Node
 node_modules/
-mobile/node_modules/
-
-# Expo
-.expo/
+.env
+.env.local
+*.log
 dist/
-web-build/
-
-# OS
-.DS_Store
-Thumbs.db
+android/
+ios/
+.capacitor/
+graphify-out/cache/
+graphify-out/.graphify_*
+.vercel/
+server/.env.render
+server/.env
+.vercel
